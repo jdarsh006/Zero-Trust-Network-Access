@@ -1,26 +1,8 @@
 # zt-access: Zero Trust Network Access and Continuous Authorization
 
-A laboratory prototype for **Project B** of the Graduate Cybersecurity Major Project. It runs six Python services in which no user, device or session is trusted because of where it connects from. Every request to a protected resource is decided on identity, device posture, resource sensitivity and context, and each decision is logged with a reason code.
-
-```
-client ──(access token + per-request device proof)──▶ PEP :8080 ──▶ Research API :5101
-                                                        │  ▲    └──▶ File Service :5102
-                     IdP :5001 ◀── introspect ──────────┤  │
-                     PIP :5002 ◀── device key ──────────┤  │ permit / step_up / deny
-                                                        └─▶ PDP :5003 ──▶ PIP (posture, risk)
-```
-
-| | |
-|---|---|
-| Identity | Passwords hashed with scrypt (`cryptography` library); generic login errors; lockout; TOTP step-up (no code reuse); 5-minute EdDSA access tokens bound to the device; rotating refresh tokens; server-side revocation |
-| Enforcement (PEP) | Every request: token check, DPoP-style device proof (method, path, token hash, single use), session introspection, PDP decision. On permit, the request is forwarded with a single-use signed assertion that resources require |
-| Decision (PDP) | Pure `decide()` function over a JSON policy validated against a schema. Default deny, deny-overrides guards, step-up obligations, explainable records. The policy is versioned, signed and re-verified on every decision |
-| Context | Device registered, managed and compliant (from signed posture reports); posture age; network category; time window; MFA age; session age; failed logins; request rate; network change; simulated risk events |
-| Evidence | 81 pytest tests, 11 demonstration scenarios run in-process and over live HTTP, and four evaluation scripts (one per suggested research question) |
-
 ## Quick start
 
-Requires Python 3.11 or later (tested on 3.13.18).
+Requires Python 3.11 or later (tested on 3.13 and 3.15).
 
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
@@ -28,7 +10,7 @@ pip install -r requirements.txt
 cp .env.example .env                                   # optional; defaults work
 
 python scripts/setup_lab.py          # keys, databases, synthetic users/devices/data, policy v1
-python -m pytest                     # 81 tests, about 6 s, no servers needed
+python -m pytest                     # 83 tests, about 6-25 s, no servers needed
 
 python scripts/run_all.py            # terminal 1: starts all six services
 python scripts/demo_scenarios.py     # terminal 2: runs the 11 scenarios over HTTP -> evidence/
@@ -65,7 +47,7 @@ Each response carries `X-ZT-Decision-ID`. Look it up in `zt_home/data/pdp.db` (t
 | asha.student | student | climate | dev-asha-laptop (BYOD, compliant), dev-asha-new (managed, never assessed) |
 | ravi.researcher | researcher | genomics, climate | dev-ravi-laptop (managed, compliant), dev-ravi-phone (BYOD, compliant) |
 | meera.researcher | researcher | climate | dev-meera-laptop (managed, **OS unpatched**) |
-| kiran.admin | admin | none | dev-kiran-ws (managed, compliant) |
+| darshan.admin | admin | none | dev-darshan-ws (managed, compliant) |
 | lee.auditor | auditor | none | dev-lee-laptop (managed, compliant) |
 
 Simulated networks (set via `X-Lab-Source-IP`): `10.10.x.x` managed campus, `10.20.x.x` campus Wi-Fi, `10.99.x.x` VPN, anything else external. The resource classification matrix and every rule are listed in [docs/POLICY_CATALOGUE.md](docs/POLICY_CATALOGUE.md).

@@ -1,10 +1,10 @@
 {
   "meta": {
-    "generated_at": "2026-12-01T12:28:01+00:00",
+    "generated_at": "2026-12-01T16:14:31+00:00",
     "transport": "HTTP (live services)",
     "python": "3.15.2",
     "platform": "Windows-11-10.0.26300-SP0",
-    "passed": 11,
+    "passed": 8,
     "total": 11
   },
   "scenarios": [
@@ -21,7 +21,7 @@
           "expected_reason": null,
           "status": 200,
           "reason": null,
-          "decision_id": "d-tmNCxXDoRP0xQFWf",
+          "decision_id": "d-XwS9y5zcyj9iiGim",
           "passed": true
         },
         {
@@ -39,7 +39,7 @@
       "id": "S02",
       "title": "Known user, unmanaged or non-compliant device",
       "expected": "Deny or step-up according to policy",
-      "passed": true,
+      "passed": false,
       "notes": [],
       "steps": [
         {
@@ -48,7 +48,7 @@
           "expected_reason": "UNMANAGED_DEVICE_REQUIRES_MFA",
           "status": 401,
           "reason": "UNMANAGED_DEVICE_REQUIRES_MFA",
-          "decision_id": "d-NG-LYXoqjGXzlE_M",
+          "decision_id": "d-YQay2NZ6_PRDfyGd",
           "passed": true
         },
         {
@@ -57,7 +57,7 @@
           "expected_reason": null,
           "status": 200,
           "reason": null,
-          "decision_id": "d-lYjwoLsPTenLMzVx",
+          "decision_id": "d-PeMik4bmJ6tf-k9i",
           "passed": true
         },
         {
@@ -66,7 +66,7 @@
           "expected_reason": "DEVICE_UNMANAGED",
           "status": 403,
           "reason": "DEVICE_UNMANAGED",
-          "decision_id": "d-vL7yCGdybtbbkJlu",
+          "decision_id": "d-IVAa9UdsUhRiWprX",
           "passed": true
         },
         {
@@ -75,17 +75,17 @@
           "expected_reason": "DEVICE_NONCOMPLIANT",
           "status": 403,
           "reason": "DEVICE_NONCOMPLIANT",
-          "decision_id": "d-Di4pxbHbYpWcwidG",
+          "decision_id": "d-sX6LHh4s0L4eJnxr",
           "passed": true
         },
         {
           "name": "non-compliant laptop -> public dataset still permitted",
           "expected_status": 200,
           "expected_reason": null,
-          "status": 200,
-          "reason": null,
-          "decision_id": "d-cOLavvB4qycI4KeJ",
-          "passed": true
+          "status": 401,
+          "reason": "RISK_REQUIRES_STEP_UP",
+          "decision_id": "d--MroWApSJ6avWexI",
+          "passed": false
         }
       ]
     },
@@ -102,7 +102,7 @@
           "expected_reason": "NO_MATCHING_RULE",
           "status": 403,
           "reason": "NO_MATCHING_RULE",
-          "decision_id": "d-3gKkxW2PLcT7mQDR",
+          "decision_id": "d-MVVs_AVTXSGyQUm5",
           "passed": true
         },
         {
@@ -111,7 +111,7 @@
           "expected_reason": "MFA_REQUIRED",
           "status": 401,
           "reason": "MFA_REQUIRED",
-          "decision_id": "d-3yGlo30V7zVmKV6r",
+          "decision_id": "d-zh7BCVDRmuifiZAu",
           "passed": true
         },
         {
@@ -120,7 +120,7 @@
           "expected_reason": null,
           "status": 200,
           "reason": null,
-          "decision_id": "d-2uYwWX886SL3Ktfz",
+          "decision_id": "d-fOE2hEzEy6EFQtJf",
           "passed": true
         },
         {
@@ -129,7 +129,7 @@
           "expected_reason": "NETWORK_NOT_PERMITTED",
           "status": 403,
           "reason": "NETWORK_NOT_PERMITTED",
-          "decision_id": "d-nL7C5mZuO2yldL2A",
+          "decision_id": "d-RdUYh8HUoNZMry4S",
           "passed": true
         },
         {
@@ -138,7 +138,7 @@
           "expected_reason": null,
           "status": 200,
           "reason": null,
-          "decision_id": "d-Q-OgihFxBPkfDpxW",
+          "decision_id": "d-GVcxZ8xwY2Q9E6rC",
           "passed": true
         }
       ]
@@ -147,7 +147,7 @@
       "id": "S04",
       "title": "Device becomes non-compliant during session",
       "expected": "Next protected request is denied or restricted",
-      "passed": true,
+      "passed": false,
       "notes": [],
       "steps": [
         {
@@ -156,7 +156,7 @@
           "expected_reason": null,
           "status": 200,
           "reason": null,
-          "decision_id": "d-DIy52tIvRJ2naP23",
+          "decision_id": "d-2BbAljNmp8I382sF",
           "passed": true
         },
         {
@@ -174,17 +174,17 @@
           "expected_reason": "DEVICE_NONCOMPLIANT",
           "status": 403,
           "reason": "DEVICE_NONCOMPLIANT",
-          "decision_id": "d-DVBbiEU-yaEmnucH",
+          "decision_id": "d-RubAB3XUQBQRUQt1",
           "passed": true
         },
         {
           "name": "access restricted, not removed: public dataset still permitted",
           "expected_status": 200,
           "expected_reason": null,
-          "status": 200,
-          "reason": null,
-          "decision_id": "d-A4ys7_w4uJr4UpkJ",
-          "passed": true
+          "status": 401,
+          "reason": "RISK_REQUIRES_STEP_UP",
+          "decision_id": "d-vPEYYEA6OE1fHLR3",
+          "passed": false
         },
         {
           "name": "posture remediated -> internal dataset permitted again (no new login)",
@@ -192,7 +192,7 @@
           "expected_reason": null,
           "status": 200,
           "reason": null,
-          "decision_id": "d-xVXtI-DQ0vETtMlg",
+          "decision_id": "d-ovEr9ldrym9U1Zmw",
           "passed": true
         }
       ]
@@ -203,7 +203,7 @@
       "expected": "Access changes to step-up or deny",
       "passed": true,
       "notes": [
-        "risk score: baseline=0 after_event1=45 after_event2=75"
+        "risk score: baseline=10 after_event1=55 after_event2=85"
       ],
       "steps": [
         {
@@ -212,7 +212,7 @@
           "expected_reason": null,
           "status": 200,
           "reason": null,
-          "decision_id": "d-CkA4RdIrYsSonuz2",
+          "decision_id": "d-Kptlk67FjDavMWIi",
           "passed": true
         },
         {
@@ -221,7 +221,7 @@
           "expected_reason": "RISK_REQUIRES_STEP_UP",
           "status": 401,
           "reason": "RISK_REQUIRES_STEP_UP",
-          "decision_id": "d-qpzDwRbfbcQYyVEs",
+          "decision_id": "d-l9OAmZuasK5SHIsZ",
           "passed": true
         },
         {
@@ -230,7 +230,7 @@
           "expected_reason": null,
           "status": 200,
           "reason": null,
-          "decision_id": "d-6KRmlJg-oaou3SPk",
+          "decision_id": "d-aqPl1nHhZlFTLVgV",
           "passed": true
         },
         {
@@ -239,7 +239,7 @@
           "expected_reason": "RISK_ABOVE_DENY_THRESHOLD",
           "status": 403,
           "reason": "RISK_ABOVE_DENY_THRESHOLD",
-          "decision_id": "d-V2wPaGzHO8baSpT8",
+          "decision_id": "d-TgGkKogfqnrFLiqE",
           "passed": true
         }
       ]
@@ -257,7 +257,7 @@
           "expected_reason": "MISSING_INPUT",
           "status": 403,
           "reason": "MISSING_INPUT",
-          "decision_id": "d-JzYw0yuj8Ei6nBfT",
+          "decision_id": "d-wl0FpuVadtwzGre8",
           "passed": true
         },
         {
@@ -284,7 +284,7 @@
           "expected_reason": null,
           "status": 200,
           "reason": null,
-          "decision_id": "d-axmxMO3OwPJkWw5H",
+          "decision_id": "d-MvKv56wMkP9jvVzo",
           "passed": true
         },
         {
@@ -311,7 +311,7 @@
           "expected_reason": null,
           "status": 200,
           "reason": null,
-          "decision_id": "d-y3jgW_Do6pEktmEG",
+          "decision_id": "d-pciXDNBm14GMgZFw",
           "passed": true
         },
         {
@@ -320,7 +320,7 @@
           "expected_reason": null,
           "status": 200,
           "reason": null,
-          "decision_id": "d-y8S7sDhFvLhgDWP_",
+          "decision_id": "d-xxm0WC-q2g0mfgLD",
           "passed": true
         },
         {
@@ -347,7 +347,7 @@
           "expected_reason": null,
           "status": 200,
           "reason": null,
-          "decision_id": "d-tqjEXgybpzEXL7ah",
+          "decision_id": "d-mU3-L0ELPYm1_CPO",
           "passed": true
         },
         {
@@ -356,7 +356,7 @@
           "expected_reason": "NO_MATCHING_RULE",
           "status": 403,
           "reason": "NO_MATCHING_RULE",
-          "decision_id": "d-7HPp3VLPk5LUk-Ol",
+          "decision_id": "d-Upr1Adp2XBgQegz8",
           "passed": true
         },
         {
@@ -383,7 +383,7 @@
           "expected_reason": "POLICY_INTEGRITY_FAILURE",
           "status": 403,
           "reason": "POLICY_INTEGRITY_FAILURE",
-          "decision_id": "d-Ln31-8rnfToiQ0kh",
+          "decision_id": "d-utcAhbdah-1E89Jj",
           "passed": true
         },
         {
@@ -392,7 +392,7 @@
           "expected_reason": null,
           "status": 200,
           "reason": null,
-          "decision_id": "d-lQc2au6TCqo7uP8q",
+          "decision_id": "d-OMAyinSD_tUIopcP",
           "passed": true
         }
       ]
@@ -401,7 +401,7 @@
       "id": "S09",
       "title": "Different resources requested by same user",
       "expected": "Different decisions prove resource-sensitive policy",
-      "passed": true,
+      "passed": false,
       "notes": [],
       "steps": [
         {
@@ -410,7 +410,7 @@
           "expected_reason": null,
           "status": 200,
           "reason": null,
-          "decision_id": "d-UXpXvJXP9qHx-plf",
+          "decision_id": "d-UFAdfHgvjYl00CCS",
           "passed": true
         },
         {
@@ -419,17 +419,17 @@
           "expected_reason": null,
           "status": 200,
           "reason": null,
-          "decision_id": "d-5tWPXnztQrTwxUj-",
+          "decision_id": "d-sm86W3j5NeDJG1vP",
           "passed": true
         },
         {
           "name": "VPN: confidential dataset (climate member, MFA) -> permit",
           "expected_status": 200,
           "expected_reason": null,
-          "status": 200,
-          "reason": null,
-          "decision_id": "d-SrY4bic7lFOGmpCS",
-          "passed": true
+          "status": 403,
+          "reason": "OUTSIDE_PERMITTED_WINDOW",
+          "decision_id": "d-GAsnk83U_AIH2H53",
+          "passed": false
         },
         {
           "name": "VPN: restricted dataset -> deny (managed campus network only)",
@@ -437,7 +437,7 @@
           "expected_reason": "NETWORK_NOT_PERMITTED",
           "status": 403,
           "reason": "NETWORK_NOT_PERMITTED",
-          "decision_id": "d-YzGeqOyCEIwVoomF",
+          "decision_id": "d-EQ2rpSsRTQYzokk4",
           "passed": true
         },
         {
@@ -446,7 +446,7 @@
           "expected_reason": null,
           "status": 201,
           "reason": null,
-          "decision_id": "d-P5jND76KN_Kl32hj",
+          "decision_id": "d-dbTTrL_eB3qg6C7m",
           "passed": true
         },
         {
@@ -455,7 +455,7 @@
           "expected_reason": "NETWORK_NOT_PERMITTED",
           "status": 403,
           "reason": "NETWORK_NOT_PERMITTED",
-          "decision_id": "d-aJ1P3ePRmCp_paON",
+          "decision_id": "d-LFov5J8ceRMzIOqW",
           "passed": true
         },
         {
@@ -464,7 +464,7 @@
           "expected_reason": "NO_MATCHING_RULE",
           "status": 403,
           "reason": "NO_MATCHING_RULE",
-          "decision_id": "d-DbUvbZYSmXjxUllx",
+          "decision_id": "d-oldbmSMxG9XYSaHx",
           "passed": true
         }
       ]
@@ -554,7 +554,7 @@
           "expected_reason": null,
           "status": 200,
           "reason": null,
-          "decision_id": "d-ctMLD-TV7Txjz23J",
+          "decision_id": "d-M-D6E3Bu9iTWlHEc",
           "passed": true
         },
         {

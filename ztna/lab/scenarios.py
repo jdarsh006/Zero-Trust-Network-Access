@@ -204,16 +204,16 @@ def s03_privileged_action(env: ScenarioEnv) -> ScenarioResult:
     env.mfa(ravi, "ravi.researcher")
     env.check(res, "researcher (with MFA) reads policy store -> denied", ravi.get("/admin/policy"), 403,
               "NO_MATCHING_RULE")
-    admin_wifi = env.login("kiran.admin", "dev-kiran-ws", CAMPUS_WIFI)
+    admin_wifi = env.login("darshan.admin", "dev-darshan-ws", CAMPUS_WIFI)
     env.check(res, "admin without MFA -> step-up required", admin_wifi.get("/admin/policy"), 401, "MFA_REQUIRED")
-    env.mfa(admin_wifi, "kiran.admin")
+    env.mfa(admin_wifi, "darshan.admin")
     env.check(res, "admin with MFA reads policy from campus Wi-Fi -> permitted", admin_wifi.get("/admin/policy"), 200)
     pol = (admin_wifi.get("/admin/policy").json() or {}).get("policy")
     env.check(res, "admin changes policy from campus Wi-Fi -> denied (network)",
               admin_wifi.put("/admin/policy", json={"policy": pol, "comment": "S03 attempt from Wi-Fi"}),
               403, "NETWORK_NOT_PERMITTED")
-    admin = env.login("kiran.admin", "dev-kiran-ws", CAMPUS)
-    env.mfa(admin, "kiran.admin")
+    admin = env.login("darshan.admin", "dev-darshan-ws", CAMPUS)
+    env.mfa(admin, "darshan.admin")
     pol = dict(pol or {})
     pol["description"] = (pol.get("description") or "") + " [reviewed]"
     env.check(res, "admin, managed workstation, managed network, fresh MFA -> policy change applied",
@@ -306,8 +306,8 @@ def s07_expired_revoked(env: ScenarioEnv) -> ScenarioResult:
     # administrative revocation
     asha = env.login("asha.student", "dev-asha-laptop", CAMPUS)
     env.check(res, "student session active -> public dataset permitted", asha.get("/research/datasets/ds-pub-001"), 200)
-    admin = env.login("kiran.admin", "dev-kiran-ws", CAMPUS)
-    env.mfa(admin, "kiran.admin")
+    admin = env.login("darshan.admin", "dev-darshan-ws", CAMPUS)
+    env.mfa(admin, "darshan.admin")
     env.check(res, "admin revokes the student's session", admin.request("POST", f"/admin/sessions/{asha.session_id}/revoke"),
               200)
     env.check(res, "revoked session -> rejected on next request", asha.get("/research/datasets/ds-pub-001"), 401,

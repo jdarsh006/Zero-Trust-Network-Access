@@ -83,8 +83,8 @@ def test_proof_bound_to_access_token(lab):
 
 
 def test_policy_update_with_invalid_schema_rejected(lab):
-    admin = lab.login("kiran.admin", "dev-kiran-ws", CAMPUS)
-    lab.mfa(admin, "kiran.admin")
+    admin = lab.login("darshan.admin", "dev-darshan-ws", CAMPUS)
+    lab.mfa(admin, "darshan.admin")
     bad = {"policy_id": "x", "thresholds": {}, "risk": {}, "resources": {}, "rules": []}
     r = admin.put("/admin/policy", json={"policy": bad, "comment": "broken"})
     assert r.status == 422
@@ -92,8 +92,8 @@ def test_policy_update_with_invalid_schema_rejected(lab):
 
 
 def test_policy_change_takes_effect_and_is_audited(lab):
-    admin = lab.login("kiran.admin", "dev-kiran-ws", CAMPUS)
-    lab.mfa(admin, "kiran.admin")
+    admin = lab.login("darshan.admin", "dev-darshan-ws", CAMPUS)
+    lab.mfa(admin, "darshan.admin")
     pol = admin.get("/admin/policy").json()["policy"]
     for rule in pol["rules"]:
         if rule["id"] == "ZT-P-002":

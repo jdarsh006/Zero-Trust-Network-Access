@@ -28,7 +28,7 @@ USERS = [
     ("u-1001", "asha.student", "student", {"projects": ["climate"], "department": "environmental-science"}),
     ("u-2001", "ravi.researcher", "researcher", {"projects": ["genomics", "climate"], "department": "biosciences"}),
     ("u-2002", "meera.researcher", "researcher", {"projects": ["climate"], "department": "environmental-science"}),
-    ("u-3001", "kiran.admin", "admin", {"projects": [], "department": "it-services"}),
+    ("u-3001", "darshan.admin", "admin", {"projects": [], "department": "it-services"}),
     ("u-4001", "lee.auditor", "auditor", {"projects": [], "department": "compliance"}),
 ]
 
@@ -40,7 +40,7 @@ DEVICES = [
     ("dev-asha-laptop", "u-1001", False, COMPLIANT, "windows-11"),
     ("dev-asha-new", "u-1001", True, None, "windows-11"),
     ("dev-meera-laptop", "u-2002", True, {**COMPLIANT, "os_patched": False}, "macos-14"),
-    ("dev-kiran-ws", "u-3001", True, COMPLIANT, "ubuntu-24.04"),
+    ("dev-darshan-ws", "u-3001", True, COMPLIANT, "ubuntu-24.04"),
     ("dev-lee-laptop", "u-4001", True, COMPLIANT, "windows-11"),
 ]
 
