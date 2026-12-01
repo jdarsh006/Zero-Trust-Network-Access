@@ -1011,6 +1011,17 @@
           "reason": "MFA_REQUIRED"
         }
       ]
+    },
+    {
+      "id": "ZT-P-019",
+      "purpose": "Auditors may read internal datasets with recent MFA from a managed device.",
+      "effect": "permit",
+      "match": {"resource_types": ["dataset"], "sensitivities": ["internal"], "actions": ["read"], "roles": ["auditor"]},
+      "conditions": [
+        {"type": "device_managed", "on_fail": "deny", "reason": "DEVICE_UNMANAGED"},
+        {"type": "mfa_fresh", "max_age_s": 900, "on_fail": "step_up", "reason": "MFA_REQUIRED"},
+        {"type": "risk_below", "threshold": "step_up", "on_fail": "step_up", "reason": "RISK_REQUIRES_STEP_UP", "satisfied_by_mfa_within_s": 600}
+      ]
     }
   ]
 }

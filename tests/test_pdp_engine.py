@@ -223,3 +223,17 @@ def test_decide_is_deterministic(policy):
 
 def test_missing_inputs_helper_complete():
     assert missing_inputs(base_input()) == []
+
+
+def test_auditor_reads_internal_dataset_with_mfa(policy):
+    inp = base_input(resource="research:dataset:ds-int-002")
+    inp["subject"]["role"] = "auditor"
+    d = run(inp, policy)
+    assert (d.outcome, d.rule_id) == (PERMIT, "ZT-P-019")
+
+
+def test_auditor_needs_mfa_for_internal_dataset(policy):
+    inp = base_input(resource="research:dataset:ds-int-002", mfa=False)
+    inp["subject"]["role"] = "auditor"
+    d = run(inp, policy)
+    assert (d.outcome, d.reason_code) == (STEP_UP, "MFA_REQUIRED")
