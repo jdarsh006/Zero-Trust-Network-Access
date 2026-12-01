@@ -1,0 +1,10 @@
+# runtime state: keys, databases, logs, generated lab credentials
+zt_home/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+# evaluation outputs are regenerated; commit the final set deliberately with `git add -f`
+evidence/*.log

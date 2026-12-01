@@ -1,0 +1,50 @@
+population: 2160 requests; baseline outcomes: {'permit': 297, 'deny': 1690, 'step_up': 173}
+
+One-at-a-time weight sensitivity (share of the population whose decision changes):
+  weight.network               x0.5    3.84%  deny->permit:33; deny->step_up:33; step_up->permit:17
+  weight.network               x1.5    3.10%  permit->deny:28; step_up->deny:28; permit->step_up:11
+  weight.device_unmanaged      x0.5    1.62%  deny->permit:16; deny->step_up:16; step_up->permit:3
+  weight.device_unmanaged      x1.5    0.88%  permit->deny:7; step_up->deny:7; permit->step_up:5
+  weight.device_noncompliant   x0.5    2.04%  deny->permit:17; deny->step_up:17; step_up->permit:10
+  weight.device_noncompliant   x1.5    1.39%  permit->deny:14; step_up->deny:14; permit->step_up:2
+  weight.posture_age_max       x0.5    0.00%  
+  weight.posture_age_max       x1.5    0.00%  
+  weight.off_hours             x0.5    1.62%  deny->permit:14; deny->step_up:14; step_up->permit:7
+  weight.off_hours             x1.5    1.48%  permit->deny:13; step_up->deny:13; permit->step_up:6
+  weight.failed_login_each     x0.5    3.29%  deny->permit:29; deny->step_up:29; step_up->permit:13
+  weight.failed_login_each     x1.5    0.93%  permit->deny:8; step_up->deny:8; permit->step_up:4
+  weight.session_age_max       x0.5    0.00%  
+  weight.session_age_max       x1.5    0.00%  
+  weight.network_changed       x0.5    0.00%  
+  weight.network_changed       x1.5    0.00%  
+  weight.risk_event_cap        x0.5    1.02%  deny->permit:11; deny->step_up:11
+  weight.risk_event_cap        x1.5    0.00%  
+
+Threshold grid (step_up, deny) -> changed vs baseline:
+  step_up=30 deny=60  permit=  9.9% step_up=  6.8% deny= 83.2%  changed= 6.30%
+  step_up=30 deny=65  permit= 11.2% step_up=  8.1% deny= 80.7%  changed= 3.80%
+  step_up=30 deny=70  permit= 12.4% step_up=  9.3% deny= 78.2%  changed= 1.30%
+  step_up=30 deny=75  permit= 13.8% step_up= 10.6% deny= 75.7%  changed= 3.89%
+  step_up=30 deny=80  permit= 14.9% step_up= 11.7% deny= 73.4%  changed= 6.11%
+  step_up=35 deny=60  permit= 10.6% step_up=  6.2% deny= 83.2%  changed= 5.69%
+  step_up=35 deny=65  permit= 11.8% step_up=  7.5% deny= 80.7%  changed= 3.19%
+  step_up=35 deny=70  permit= 13.1% step_up=  8.7% deny= 78.2%  changed= 0.69%
+  step_up=35 deny=75  permit= 14.3% step_up= 10.0% deny= 75.7%  changed= 3.29%
+  step_up=35 deny=80  permit= 15.5% step_up= 11.1% deny= 73.4%  changed= 5.51%
+  step_up=40 deny=60  permit= 11.2% step_up=  5.5% deny= 83.2%  changed= 5.00%
+  step_up=40 deny=65  permit= 12.5% step_up=  6.8% deny= 80.7%  changed= 2.50%
+  step_up=40 deny=70  permit= 13.8% step_up=  8.0% deny= 78.2%  changed= 0.00%
+  step_up=40 deny=75  permit= 15.1% step_up=  9.3% deny= 75.7%  changed= 2.59%
+  step_up=40 deny=80  permit= 16.2% step_up= 10.4% deny= 73.4%  changed= 4.81%
+  step_up=45 deny=60  permit= 11.9% step_up=  4.9% deny= 83.2%  changed= 5.65%
+  step_up=45 deny=65  permit= 13.2% step_up=  6.1% deny= 80.7%  changed= 3.15%
+  step_up=45 deny=70  permit= 14.4% step_up=  7.4% deny= 78.2%  changed= 0.65%
+  step_up=45 deny=75  permit= 15.7% step_up=  8.7% deny= 75.7%  changed= 3.24%
+  step_up=45 deny=80  permit= 16.8% step_up=  9.8% deny= 73.4%  changed= 5.46%
+  step_up=50 deny=60  permit= 12.9% step_up=  3.9% deny= 83.2%  changed= 6.62%
+  step_up=50 deny=65  permit= 14.1% step_up=  5.1% deny= 80.7%  changed= 4.12%
+  step_up=50 deny=70  permit= 15.4% step_up=  6.4% deny= 78.2%  changed= 1.62%
+  step_up=50 deny=75  permit= 16.7% step_up=  7.7% deny= 75.7%  changed= 4.21%
+  step_up=50 deny=80  permit= 17.8% step_up=  8.8% deny= 73.4%  changed= 6.44%
+
+chart: /home/claude/zt-access/evaluation/results/sensitivity.png

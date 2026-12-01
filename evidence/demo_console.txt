@@ -1,0 +1,118 @@
+[PASS] S01 Known user, compliant device, permitted action
+    ok  researcher reads internal dataset from managed laptop on campus
+          expected: 200                                      actual: 200
+    ok  decision record holds rule, reason code and policy version
+          expected: -                                        actual: - rule=ZT-P-004 reason=POLICY_SATISFIED v=1
+[PASS] S02 Known user, unmanaged or non-compliant device
+    ok  unmanaged phone -> internal dataset requires step-up
+          expected: 401 UNMANAGED_DEVICE_REQUIRES_MFA        actual: 401 UNMANAGED_DEVICE_REQUIRES_MFA
+    ok  after MFA -> internal dataset permitted
+          expected: 200                                      actual: 200
+    ok  unmanaged phone -> confidential dataset denied even with MFA
+          expected: 403 DEVICE_UNMANAGED                     actual: 403 DEVICE_UNMANAGED
+    ok  non-compliant laptop (unpatched OS) -> internal dataset denied
+          expected: 403 DEVICE_NONCOMPLIANT                  actual: 403 DEVICE_NONCOMPLIANT
+    ok  non-compliant laptop -> public dataset still permitted
+          expected: 200                                      actual: 200
+[PASS] S03 User attempts privileged administrative action
+    ok  researcher (with MFA) reads policy store -> denied
+          expected: 403 NO_MATCHING_RULE                     actual: 403 NO_MATCHING_RULE
+    ok  admin without MFA -> step-up required
+          expected: 401 MFA_REQUIRED                         actual: 401 MFA_REQUIRED
+    ok  admin with MFA reads policy from campus Wi-Fi -> permitted
+          expected: 200                                      actual: 200
+    ok  admin changes policy from campus Wi-Fi -> denied (network)
+          expected: 403 NETWORK_NOT_PERMITTED                actual: 403 NETWORK_NOT_PERMITTED
+    ok  admin, managed workstation, managed network, fresh MFA -> policy change applied
+          expected: 200                                      actual: 200
+[PASS] S04 Device becomes non-compliant during session
+    ok  compliant -> internal dataset permitted
+          expected: 200                                      actual: 200
+    ok  device agent reports EDR stopped (signed posture report accepted)
+          expected: -                                        actual: - pip status 200
+    ok  same session, same token -> internal dataset now denied
+          expected: 403 DEVICE_NONCOMPLIANT                  actual: 403 DEVICE_NONCOMPLIANT
+    ok  access restricted, not removed: public dataset still permitted
+          expected: 200                                      actual: 200
+    ok  posture remediated -> internal dataset permitted again (no new login)
+          expected: 200                                      actual: 200
+[PASS] S05 Risk score increases above threshold
+    ok  baseline: low risk -> internal dataset permitted
+          expected: 200                                      actual: 200
+    ok  impossible-travel signal (+45) -> step-up required
+          expected: 401 RISK_REQUIRES_STEP_UP                actual: 401 RISK_REQUIRES_STEP_UP
+    ok  after MFA, elevated-but-below-deny risk accepted
+          expected: 200                                      actual: 200
+    ok  threat-intel signal (+30) pushes risk over deny threshold -> denied despite MFA
+          expected: 403 RISK_ABOVE_DENY_THRESHOLD            actual: 403 RISK_ABOVE_DENY_THRESHOLD
+    note: risk score: baseline=0 after_event1=45 after_event2=75
+[PASS] S06 Missing context input
+    ok  device never assessed (no posture) -> even public data denied
+          expected: 403 MISSING_INPUT                        actual: 403 MISSING_INPUT
+    ok  decision record names the missing inputs
+          expected: -                                        actual: - missing=device.compliant,device.last_assessed
+[PASS] S07 Expired or revoked token
+    ok  valid token -> permitted
+          expected: 200                                      actual: 200
+    ok  after logout, old access token -> rejected (server-side revocation)
+          expected: 401 SESSION_REVOKED                      actual: 401 SESSION_REVOKED
+    ok  correctly signed token whose exp is 10 minutes in the past -> rejected
+          expected: 401 TOKEN_EXPIRED                        actual: 401 TOKEN_EXPIRED
+    ok  student session active -> public dataset permitted
+          expected: 200                                      actual: 200
+    ok  admin revokes the student's session
+          expected: 200                                      actual: 200
+    ok  revoked session -> rejected on next request
+          expected: 401 SESSION_REVOKED                      actual: 401 SESSION_REVOKED
+[PASS] S08 Policy is modified without authorization
+    ok  auditor (MFA) may read the policy
+          expected: 200                                      actual: 200
+    ok  auditor attempts to change the policy -> denied
+          expected: 403 NO_MATCHING_RULE                     actual: 403 NO_MATCHING_RULE
+    ok  direct PUT to PDP admin API without PEP assertion -> 401
+          expected: -                                        actual: - status 401
+    ok  rejected change written to policy audit trail
+          expected: -                                        actual: - audit=('rejected', 'ASSERTION_MISSING')
+    ok  policy row edited in the database -> PDP fails closed
+          expected: 403 POLICY_INTEGRITY_FAILURE             actual: 403 POLICY_INTEGRITY_FAILURE
+    ok  original policy restored -> service resumes
+          expected: 200                                      actual: 200
+[PASS] S09 Different resources requested by same user
+    ok  VPN: public dataset -> permit
+          expected: 200                                      actual: 200
+    ok  VPN: internal dataset -> permit
+          expected: 200                                      actual: 200
+    ok  VPN: confidential dataset (climate member, MFA) -> permit
+          expected: 200                                      actual: 200
+    ok  VPN: restricted dataset -> deny (managed campus network only)
+          expected: 403 NETWORK_NOT_PERMITTED                actual: 403 NETWORK_NOT_PERMITTED
+    ok  VPN: upload to climate project folder -> permit
+          expected: 201                                      actual: 201
+    ok  VPN: download from genomics (restricted) folder -> deny
+          expected: 403 NETWORK_NOT_PERMITTED                actual: 403 NETWORK_NOT_PERMITTED
+    ok  contrast - student requesting the confidential dataset: deny (no rule for role)
+          expected: 403 NO_MATCHING_RULE                     actual: 403 NO_MATCHING_RULE
+[PASS] S10 Attempted direct access bypassing enforcement point
+    ok  direct call to Research API with no assertion -> 401
+          expected: -                                        actual: - status 401
+    ok  direct call to File Service with no assertion -> 401
+          expected: -                                        actual: - status 401
+    ok  forged assertion (attacker key) -> 401
+          expected: -                                        actual: - status 401
+    ok  genuine assertion accepted once, replay rejected
+          expected: -                                        actual: - first 200, replay 401
+    ok  assertion for public dataset reused for confidential path -> 401
+          expected: -                                        actual: - status 401
+[PASS] S11 Stolen token and replayed request (threat model)
+    ok  stolen token, no device proof -> 401
+          expected: 401 PROOF_MISSING                        actual: 401 PROOF_MISSING
+    ok  stolen token + proof signed by attacker's own device key -> 401
+          expected: 401 PROOF_BAD_SIGNATURE                  actual: 401 PROOF_BAD_SIGNATURE
+    ok  captured request (token + proof) first use -> permitted
+          expected: 200                                      actual: 200
+    ok  identical request replayed -> 401
+          expected: 401 PROOF_REPLAYED                       actual: 401 PROOF_REPLAYED
+    ok  proof for one path reused on another -> 401
+          expected: 401 PROOF_REQUEST_MISMATCH               actual: 401 PROOF_REQUEST_MISMATCH
+
+11/11 scenarios passed. Evidence written to /home/claude/zt-access/evidence/

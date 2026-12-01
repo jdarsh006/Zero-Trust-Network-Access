@@ -1,0 +1,1016 @@
+{
+  "policy_id": "uni-research-zt",
+  "description": "Laboratory Zero Trust policy for the university research environment (Project B prototype).",
+  "timezone": "Asia/Kolkata",
+  "thresholds": {
+    "posture_max_age_s": 900,
+    "session_max_age_s": 28800
+  },
+  "risk": {
+    "weights": {
+      "network": {
+        "campus_managed": 0,
+        "vpn": 5,
+        "campus_wifi": 10,
+        "external": 20,
+        "unknown": 35
+      },
+      "device_unmanaged": 15,
+      "device_noncompliant": 30,
+      "posture_age_max": 10,
+      "off_hours": 10,
+      "failed_login_each": 5,
+      "failed_login_cap": 20,
+      "session_age_max": 10,
+      "request_rate": 15,
+      "network_changed": 10,
+      "risk_event_cap": 80
+    },
+    "step_up": 40,
+    "deny": 70,
+    "request_rate_limit_per_min": 60,
+    "working_hours": {
+      "start": "07:00",
+      "end": "21:00"
+    },
+    "event_window_s": 3600
+  },
+  "resources": {
+    "research:catalog": {
+      "type": "catalog",
+      "sensitivity": "public",
+      "service": "research-api",
+      "actions": [
+        "list"
+      ],
+      "description": "Dataset catalogue (titles and labels only)"
+    },
+    "research:dataset:ds-pub-001": {
+      "type": "dataset",
+      "sensitivity": "public",
+      "service": "research-api",
+      "actions": [
+        "read",
+        "write",
+        "delete"
+      ],
+      "description": "Open weather observations"
+    },
+    "research:dataset:ds-int-002": {
+      "type": "dataset",
+      "sensitivity": "internal",
+      "service": "research-api",
+      "actions": [
+        "read",
+        "write",
+        "delete"
+      ],
+      "description": "Lab equipment inventory"
+    },
+    "research:dataset:ds-conf-003": {
+      "type": "dataset",
+      "sensitivity": "confidential",
+      "service": "research-api",
+      "project": "climate",
+      "actions": [
+        "read",
+        "write",
+        "delete"
+      ],
+      "description": "Synthetic survey responses (climate project)"
+    },
+    "research:dataset:ds-res-004": {
+      "type": "dataset",
+      "sensitivity": "restricted",
+      "service": "research-api",
+      "project": "genomics",
+      "actions": [
+        "read",
+        "write",
+        "delete"
+      ],
+      "description": "Synthetic genome cohort (genomics project)"
+    },
+    "files:folder:shared": {
+      "type": "folder",
+      "sensitivity": "public",
+      "service": "file-service",
+      "actions": [
+        "list",
+        "download",
+        "upload",
+        "delete"
+      ],
+      "description": "Shared public material"
+    },
+    "files:folder:climate": {
+      "type": "folder",
+      "sensitivity": "internal",
+      "service": "file-service",
+      "project": "climate",
+      "actions": [
+        "list",
+        "download",
+        "upload",
+        "delete"
+      ],
+      "description": "Climate project working files"
+    },
+    "files:folder:genomics": {
+      "type": "folder",
+      "sensitivity": "restricted",
+      "service": "file-service",
+      "project": "genomics",
+      "actions": [
+        "list",
+        "download",
+        "upload",
+        "delete"
+      ],
+      "description": "Genomics project files"
+    },
+    "pdp:policy-store": {
+      "type": "policy",
+      "sensitivity": "restricted",
+      "service": "pdp-admin",
+      "actions": [
+        "read",
+        "administer"
+      ],
+      "description": "Zero Trust policy bundle"
+    },
+    "pdp:decision-log": {
+      "type": "audit-log",
+      "sensitivity": "confidential",
+      "service": "pdp-admin",
+      "actions": [
+        "read"
+      ],
+      "description": "Policy decision records"
+    },
+    "idp:sessions": {
+      "type": "session-admin",
+      "sensitivity": "restricted",
+      "service": "idp-admin",
+      "actions": [
+        "administer"
+      ],
+      "description": "Session revocation"
+    }
+  },
+  "rules": [
+    {
+      "id": "ZT-G-001",
+      "purpose": "Disabled or suspended subjects never receive access.",
+      "effect": "deny",
+      "reason": "ACCOUNT_NOT_ACTIVE",
+      "conditions": [
+        {
+          "type": "subject_active",
+          "negate": true,
+          "reason": "ACCOUNT_NOT_ACTIVE"
+        }
+      ]
+    },
+    {
+      "id": "ZT-G-002",
+      "purpose": "Unregistered devices never receive access.",
+      "effect": "deny",
+      "reason": "DEVICE_UNREGISTERED",
+      "conditions": [
+        {
+          "type": "device_registered",
+          "negate": true,
+          "reason": "DEVICE_UNREGISTERED"
+        }
+      ]
+    },
+    {
+      "id": "ZT-G-003",
+      "purpose": "A device may only be used by the subject it is registered to (limits stolen-token reuse).",
+      "effect": "deny",
+      "reason": "DEVICE_NOT_BOUND_TO_SUBJECT",
+      "conditions": [
+        {
+          "type": "device_owned_by_subject",
+          "negate": true,
+          "reason": "DEVICE_NOT_BOUND_TO_SUBJECT"
+        }
+      ]
+    },
+    {
+      "id": "ZT-G-004",
+      "purpose": "Assume breach: risk at or above the deny threshold blocks every request.",
+      "effect": "deny",
+      "reason": "RISK_ABOVE_DENY_THRESHOLD",
+      "conditions": [
+        {
+          "type": "risk_below",
+          "threshold": "deny",
+          "negate": true,
+          "reason": "RISK_ABOVE_DENY_THRESHOLD"
+        }
+      ]
+    },
+    {
+      "id": "ZT-G-005",
+      "purpose": "Non-compliant devices may only reach public resources.",
+      "effect": "deny",
+      "reason": "DEVICE_NONCOMPLIANT",
+      "match": {
+        "sensitivities": [
+          "internal",
+          "confidential",
+          "restricted"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "device_compliant",
+          "negate": true,
+          "reason": "DEVICE_NONCOMPLIANT"
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-001",
+      "purpose": "Any known role may list the dataset catalogue.",
+      "effect": "permit",
+      "match": {
+        "resources": [
+          "research:catalog"
+        ],
+        "actions": [
+          "list"
+        ],
+        "roles": [
+          "student",
+          "researcher",
+          "admin",
+          "auditor"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "risk_below",
+          "threshold": "step_up",
+          "on_fail": "step_up",
+          "reason": "RISK_REQUIRES_STEP_UP",
+          "satisfied_by_mfa_within_s": 600
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-002",
+      "purpose": "Any known role may read public datasets.",
+      "effect": "permit",
+      "match": {
+        "resource_types": [
+          "dataset"
+        ],
+        "sensitivities": [
+          "public"
+        ],
+        "actions": [
+          "read"
+        ],
+        "roles": [
+          "student",
+          "researcher",
+          "admin",
+          "auditor"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "risk_below",
+          "threshold": "step_up",
+          "on_fail": "step_up",
+          "reason": "RISK_REQUIRES_STEP_UP",
+          "satisfied_by_mfa_within_s": 600
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-003",
+      "purpose": "Researchers may update public datasets from a managed device with recent MFA.",
+      "effect": "permit",
+      "match": {
+        "resource_types": [
+          "dataset"
+        ],
+        "sensitivities": [
+          "public"
+        ],
+        "actions": [
+          "write"
+        ],
+        "roles": [
+          "researcher"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "device_managed",
+          "on_fail": "deny",
+          "reason": "DEVICE_UNMANAGED"
+        },
+        {
+          "type": "mfa_fresh",
+          "max_age_s": 900,
+          "on_fail": "step_up",
+          "reason": "MFA_REQUIRED"
+        },
+        {
+          "type": "risk_below",
+          "threshold": "step_up",
+          "on_fail": "step_up",
+          "reason": "RISK_REQUIRES_STEP_UP",
+          "satisfied_by_mfa_within_s": 600
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-004",
+      "purpose": "Students, researchers and admins may read internal datasets on campus or VPN; unmanaged devices need MFA.",
+      "effect": "permit",
+      "match": {
+        "resource_types": [
+          "dataset"
+        ],
+        "sensitivities": [
+          "internal"
+        ],
+        "actions": [
+          "read"
+        ],
+        "roles": [
+          "student",
+          "researcher",
+          "admin"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "network_in",
+          "values": [
+            "campus_managed",
+            "campus_wifi",
+            "vpn"
+          ],
+          "on_fail": "deny",
+          "reason": "NETWORK_NOT_PERMITTED"
+        },
+        {
+          "type": "device_managed",
+          "on_fail": "step_up",
+          "reason": "UNMANAGED_DEVICE_REQUIRES_MFA",
+          "satisfied_by_mfa_within_s": 900
+        },
+        {
+          "type": "risk_below",
+          "threshold": "step_up",
+          "on_fail": "step_up",
+          "reason": "RISK_REQUIRES_STEP_UP",
+          "satisfied_by_mfa_within_s": 600
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-005",
+      "purpose": "Researchers may update internal datasets from a managed device with recent MFA on campus or VPN.",
+      "effect": "permit",
+      "match": {
+        "resource_types": [
+          "dataset"
+        ],
+        "sensitivities": [
+          "internal"
+        ],
+        "actions": [
+          "write"
+        ],
+        "roles": [
+          "researcher"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "device_managed",
+          "on_fail": "deny",
+          "reason": "DEVICE_UNMANAGED"
+        },
+        {
+          "type": "network_in",
+          "values": [
+            "campus_managed",
+            "vpn"
+          ],
+          "on_fail": "deny",
+          "reason": "NETWORK_NOT_PERMITTED"
+        },
+        {
+          "type": "mfa_fresh",
+          "max_age_s": 900,
+          "on_fail": "step_up",
+          "reason": "MFA_REQUIRED"
+        },
+        {
+          "type": "risk_below",
+          "threshold": "step_up",
+          "on_fail": "step_up",
+          "reason": "RISK_REQUIRES_STEP_UP",
+          "satisfied_by_mfa_within_s": 600
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-006",
+      "purpose": "Project researchers may read confidential datasets: managed device, MFA, campus/VPN, permitted window, acceptable risk.",
+      "effect": "permit",
+      "match": {
+        "resource_types": [
+          "dataset"
+        ],
+        "sensitivities": [
+          "confidential"
+        ],
+        "actions": [
+          "read"
+        ],
+        "roles": [
+          "researcher"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "project_member",
+          "on_fail": "deny",
+          "reason": "NOT_PROJECT_MEMBER"
+        },
+        {
+          "type": "device_managed",
+          "on_fail": "deny",
+          "reason": "DEVICE_UNMANAGED"
+        },
+        {
+          "type": "network_in",
+          "values": [
+            "campus_managed",
+            "vpn"
+          ],
+          "on_fail": "deny",
+          "reason": "NETWORK_NOT_PERMITTED"
+        },
+        {
+          "type": "time_window",
+          "start": "07:00",
+          "end": "21:00",
+          "on_fail": "deny",
+          "reason": "OUTSIDE_PERMITTED_WINDOW"
+        },
+        {
+          "type": "mfa_fresh",
+          "max_age_s": 900,
+          "on_fail": "step_up",
+          "reason": "MFA_REQUIRED"
+        },
+        {
+          "type": "risk_below",
+          "threshold": "step_up",
+          "on_fail": "step_up",
+          "reason": "RISK_REQUIRES_STEP_UP",
+          "satisfied_by_mfa_within_s": 600
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-007",
+      "purpose": "Project researchers may update confidential datasets under stricter MFA freshness.",
+      "effect": "permit",
+      "match": {
+        "resource_types": [
+          "dataset"
+        ],
+        "sensitivities": [
+          "confidential"
+        ],
+        "actions": [
+          "write"
+        ],
+        "roles": [
+          "researcher"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "project_member",
+          "on_fail": "deny",
+          "reason": "NOT_PROJECT_MEMBER"
+        },
+        {
+          "type": "device_managed",
+          "on_fail": "deny",
+          "reason": "DEVICE_UNMANAGED"
+        },
+        {
+          "type": "network_in",
+          "values": [
+            "campus_managed",
+            "vpn"
+          ],
+          "on_fail": "deny",
+          "reason": "NETWORK_NOT_PERMITTED"
+        },
+        {
+          "type": "time_window",
+          "start": "07:00",
+          "end": "21:00",
+          "on_fail": "deny",
+          "reason": "OUTSIDE_PERMITTED_WINDOW"
+        },
+        {
+          "type": "mfa_fresh",
+          "max_age_s": 300,
+          "on_fail": "step_up",
+          "reason": "MFA_REQUIRED"
+        },
+        {
+          "type": "risk_below",
+          "threshold": "step_up",
+          "on_fail": "step_up",
+          "reason": "RISK_REQUIRES_STEP_UP",
+          "satisfied_by_mfa_within_s": 600
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-008",
+      "purpose": "Project researchers may read restricted datasets only from a managed device on the managed campus network with low risk.",
+      "effect": "permit",
+      "match": {
+        "resource_types": [
+          "dataset"
+        ],
+        "sensitivities": [
+          "restricted"
+        ],
+        "actions": [
+          "read"
+        ],
+        "roles": [
+          "researcher"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "project_member",
+          "on_fail": "deny",
+          "reason": "NOT_PROJECT_MEMBER"
+        },
+        {
+          "type": "device_managed",
+          "on_fail": "deny",
+          "reason": "DEVICE_UNMANAGED"
+        },
+        {
+          "type": "network_in",
+          "values": [
+            "campus_managed"
+          ],
+          "on_fail": "deny",
+          "reason": "NETWORK_NOT_PERMITTED"
+        },
+        {
+          "type": "time_window",
+          "start": "08:00",
+          "end": "20:00",
+          "on_fail": "deny",
+          "reason": "OUTSIDE_PERMITTED_WINDOW"
+        },
+        {
+          "type": "risk_below",
+          "threshold": 25,
+          "on_fail": "deny",
+          "reason": "RISK_TOO_HIGH_FOR_RESTRICTED"
+        },
+        {
+          "type": "mfa_fresh",
+          "max_age_s": 600,
+          "on_fail": "step_up",
+          "reason": "MFA_REQUIRED"
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-009",
+      "purpose": "Administrators may delete public or internal datasets with very recent MFA from a managed device.",
+      "effect": "permit",
+      "match": {
+        "resource_types": [
+          "dataset"
+        ],
+        "sensitivities": [
+          "public",
+          "internal"
+        ],
+        "actions": [
+          "delete"
+        ],
+        "roles": [
+          "admin"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "device_managed",
+          "on_fail": "deny",
+          "reason": "DEVICE_UNMANAGED"
+        },
+        {
+          "type": "network_in",
+          "values": [
+            "campus_managed",
+            "vpn"
+          ],
+          "on_fail": "deny",
+          "reason": "NETWORK_NOT_PERMITTED"
+        },
+        {
+          "type": "mfa_fresh",
+          "max_age_s": 300,
+          "on_fail": "step_up",
+          "reason": "MFA_REQUIRED"
+        },
+        {
+          "type": "risk_below",
+          "threshold": "step_up",
+          "on_fail": "step_up",
+          "reason": "RISK_REQUIRES_STEP_UP",
+          "satisfied_by_mfa_within_s": 600
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-010",
+      "purpose": "Any known role may list and download shared public files.",
+      "effect": "permit",
+      "match": {
+        "resources": [
+          "files:folder:shared"
+        ],
+        "actions": [
+          "list",
+          "download"
+        ],
+        "roles": [
+          "student",
+          "researcher",
+          "admin",
+          "auditor"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "risk_below",
+          "threshold": "step_up",
+          "on_fail": "step_up",
+          "reason": "RISK_REQUIRES_STEP_UP",
+          "satisfied_by_mfa_within_s": 600
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-011",
+      "purpose": "Researchers and admins may publish to the shared folder from a managed device.",
+      "effect": "permit",
+      "match": {
+        "resources": [
+          "files:folder:shared"
+        ],
+        "actions": [
+          "upload"
+        ],
+        "roles": [
+          "researcher",
+          "admin"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "device_managed",
+          "on_fail": "deny",
+          "reason": "DEVICE_UNMANAGED"
+        },
+        {
+          "type": "risk_below",
+          "threshold": "step_up",
+          "on_fail": "step_up",
+          "reason": "RISK_REQUIRES_STEP_UP",
+          "satisfied_by_mfa_within_s": 600
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-012",
+      "purpose": "Project members may list and download internal project files; unmanaged devices need MFA.",
+      "effect": "permit",
+      "match": {
+        "resource_types": [
+          "folder"
+        ],
+        "sensitivities": [
+          "internal"
+        ],
+        "actions": [
+          "list",
+          "download"
+        ],
+        "roles": [
+          "student",
+          "researcher"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "project_member",
+          "on_fail": "deny",
+          "reason": "NOT_PROJECT_MEMBER"
+        },
+        {
+          "type": "device_managed",
+          "on_fail": "step_up",
+          "reason": "UNMANAGED_DEVICE_REQUIRES_MFA",
+          "satisfied_by_mfa_within_s": 900
+        },
+        {
+          "type": "risk_below",
+          "threshold": "step_up",
+          "on_fail": "step_up",
+          "reason": "RISK_REQUIRES_STEP_UP",
+          "satisfied_by_mfa_within_s": 600
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-013",
+      "purpose": "Project researchers may upload or delete internal project files from a managed device with MFA.",
+      "effect": "permit",
+      "match": {
+        "resource_types": [
+          "folder"
+        ],
+        "sensitivities": [
+          "internal"
+        ],
+        "actions": [
+          "upload",
+          "delete"
+        ],
+        "roles": [
+          "researcher"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "project_member",
+          "on_fail": "deny",
+          "reason": "NOT_PROJECT_MEMBER"
+        },
+        {
+          "type": "device_managed",
+          "on_fail": "deny",
+          "reason": "DEVICE_UNMANAGED"
+        },
+        {
+          "type": "mfa_fresh",
+          "max_age_s": 900,
+          "on_fail": "step_up",
+          "reason": "MFA_REQUIRED"
+        },
+        {
+          "type": "risk_below",
+          "threshold": "step_up",
+          "on_fail": "step_up",
+          "reason": "RISK_REQUIRES_STEP_UP",
+          "satisfied_by_mfa_within_s": 600
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-014",
+      "purpose": "Project researchers may use restricted project folders only under restricted-data conditions.",
+      "effect": "permit",
+      "match": {
+        "resource_types": [
+          "folder"
+        ],
+        "sensitivities": [
+          "restricted"
+        ],
+        "actions": [
+          "list",
+          "download",
+          "upload"
+        ],
+        "roles": [
+          "researcher"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "project_member",
+          "on_fail": "deny",
+          "reason": "NOT_PROJECT_MEMBER"
+        },
+        {
+          "type": "device_managed",
+          "on_fail": "deny",
+          "reason": "DEVICE_UNMANAGED"
+        },
+        {
+          "type": "network_in",
+          "values": [
+            "campus_managed"
+          ],
+          "on_fail": "deny",
+          "reason": "NETWORK_NOT_PERMITTED"
+        },
+        {
+          "type": "risk_below",
+          "threshold": 25,
+          "on_fail": "deny",
+          "reason": "RISK_TOO_HIGH_FOR_RESTRICTED"
+        },
+        {
+          "type": "mfa_fresh",
+          "max_age_s": 600,
+          "on_fail": "step_up",
+          "reason": "MFA_REQUIRED"
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-015",
+      "purpose": "Admins and auditors may read the active policy with MFA from a managed device.",
+      "effect": "permit",
+      "match": {
+        "resources": [
+          "pdp:policy-store"
+        ],
+        "actions": [
+          "read"
+        ],
+        "roles": [
+          "admin",
+          "auditor"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "device_managed",
+          "on_fail": "deny",
+          "reason": "DEVICE_UNMANAGED"
+        },
+        {
+          "type": "mfa_fresh",
+          "max_age_s": 900,
+          "on_fail": "step_up",
+          "reason": "MFA_REQUIRED"
+        },
+        {
+          "type": "risk_below",
+          "threshold": "step_up",
+          "on_fail": "step_up",
+          "reason": "RISK_REQUIRES_STEP_UP",
+          "satisfied_by_mfa_within_s": 600
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-016",
+      "purpose": "Only admins may change policy: very recent MFA, managed device, campus/VPN, low risk.",
+      "effect": "permit",
+      "match": {
+        "resources": [
+          "pdp:policy-store"
+        ],
+        "actions": [
+          "administer"
+        ],
+        "roles": [
+          "admin"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "device_managed",
+          "on_fail": "deny",
+          "reason": "DEVICE_UNMANAGED"
+        },
+        {
+          "type": "network_in",
+          "values": [
+            "campus_managed",
+            "vpn"
+          ],
+          "on_fail": "deny",
+          "reason": "NETWORK_NOT_PERMITTED"
+        },
+        {
+          "type": "risk_below",
+          "threshold": 25,
+          "on_fail": "deny",
+          "reason": "RISK_TOO_HIGH_FOR_ADMIN"
+        },
+        {
+          "type": "mfa_fresh",
+          "max_age_s": 300,
+          "on_fail": "step_up",
+          "reason": "MFA_REQUIRED"
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-017",
+      "purpose": "Auditors and admins may review decision records with MFA from a managed device.",
+      "effect": "permit",
+      "match": {
+        "resources": [
+          "pdp:decision-log"
+        ],
+        "actions": [
+          "read"
+        ],
+        "roles": [
+          "auditor",
+          "admin"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "device_managed",
+          "on_fail": "deny",
+          "reason": "DEVICE_UNMANAGED"
+        },
+        {
+          "type": "mfa_fresh",
+          "max_age_s": 900,
+          "on_fail": "step_up",
+          "reason": "MFA_REQUIRED"
+        },
+        {
+          "type": "risk_below",
+          "threshold": "step_up",
+          "on_fail": "step_up",
+          "reason": "RISK_REQUIRES_STEP_UP",
+          "satisfied_by_mfa_within_s": 600
+        }
+      ]
+    },
+    {
+      "id": "ZT-P-018",
+      "purpose": "Admins may revoke sessions: very recent MFA, managed device, campus/VPN, low risk.",
+      "effect": "permit",
+      "match": {
+        "resources": [
+          "idp:sessions"
+        ],
+        "actions": [
+          "administer"
+        ],
+        "roles": [
+          "admin"
+        ]
+      },
+      "conditions": [
+        {
+          "type": "device_managed",
+          "on_fail": "deny",
+          "reason": "DEVICE_UNMANAGED"
+        },
+        {
+          "type": "network_in",
+          "values": [
+            "campus_managed",
+            "vpn"
+          ],
+          "on_fail": "deny",
+          "reason": "NETWORK_NOT_PERMITTED"
+        },
+        {
+          "type": "risk_below",
+          "threshold": 25,
+          "on_fail": "deny",
+          "reason": "RISK_TOO_HIGH_FOR_ADMIN"
+        },
+        {
+          "type": "mfa_fresh",
+          "max_age_s": 300,
+          "on_fail": "step_up",
+          "reason": "MFA_REQUIRED"
+        }
+      ]
+    }
+  ]
+}

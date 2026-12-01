@@ -1,0 +1,6 @@
+condition,n,mean_ms,median_ms,p95_ms,stdev_ms,min_ms,max_ms
+direct_resource,300,2.175,2.119,2.562,0.299,1.698,5.402
+perimeter_gateway,300,4.172,4.045,5.032,0.648,3.291,9.651
+zero_trust_pep,300,18.131,17.78,21.842,1.904,15.325,30.773
+step_up_flow,12,27.98,28.15,30.216,2.81,24.699,33.864
+pdp_engine_only,3000,0.028,0.027,0.036,0.005,0.024,0.087

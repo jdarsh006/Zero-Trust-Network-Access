@@ -1,0 +1,581 @@
+{
+  "meta": {
+    "generated_at": "2026-12-01T12:28:01+00:00",
+    "transport": "HTTP (live services)",
+    "python": "3.15.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "passed": 11,
+    "total": 11
+  },
+  "scenarios": [
+    {
+      "id": "S01",
+      "title": "Known user, compliant device, permitted action",
+      "expected": "Permit with policy and reason recorded",
+      "passed": true,
+      "notes": [],
+      "steps": [
+        {
+          "name": "researcher reads internal dataset from managed laptop on campus",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-tmNCxXDoRP0xQFWf",
+          "passed": true
+        },
+        {
+          "name": "decision record holds rule, reason code and policy version",
+          "expected_status": 0,
+          "expected_reason": null,
+          "status": 0,
+          "reason": "rule=ZT-P-004 reason=POLICY_SATISFIED v=1",
+          "decision_id": null,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "Known user, unmanaged or non-compliant device",
+      "expected": "Deny or step-up according to policy",
+      "passed": true,
+      "notes": [],
+      "steps": [
+        {
+          "name": "unmanaged phone -> internal dataset requires step-up",
+          "expected_status": 401,
+          "expected_reason": "UNMANAGED_DEVICE_REQUIRES_MFA",
+          "status": 401,
+          "reason": "UNMANAGED_DEVICE_REQUIRES_MFA",
+          "decision_id": "d-NG-LYXoqjGXzlE_M",
+          "passed": true
+        },
+        {
+          "name": "after MFA -> internal dataset permitted",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-lYjwoLsPTenLMzVx",
+          "passed": true
+        },
+        {
+          "name": "unmanaged phone -> confidential dataset denied even with MFA",
+          "expected_status": 403,
+          "expected_reason": "DEVICE_UNMANAGED",
+          "status": 403,
+          "reason": "DEVICE_UNMANAGED",
+          "decision_id": "d-vL7yCGdybtbbkJlu",
+          "passed": true
+        },
+        {
+          "name": "non-compliant laptop (unpatched OS) -> internal dataset denied",
+          "expected_status": 403,
+          "expected_reason": "DEVICE_NONCOMPLIANT",
+          "status": 403,
+          "reason": "DEVICE_NONCOMPLIANT",
+          "decision_id": "d-Di4pxbHbYpWcwidG",
+          "passed": true
+        },
+        {
+          "name": "non-compliant laptop -> public dataset still permitted",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-cOLavvB4qycI4KeJ",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "User attempts privileged administrative action",
+      "expected": "Deny unless explicit administrative attributes and conditions are satisfied",
+      "passed": true,
+      "notes": [],
+      "steps": [
+        {
+          "name": "researcher (with MFA) reads policy store -> denied",
+          "expected_status": 403,
+          "expected_reason": "NO_MATCHING_RULE",
+          "status": 403,
+          "reason": "NO_MATCHING_RULE",
+          "decision_id": "d-3gKkxW2PLcT7mQDR",
+          "passed": true
+        },
+        {
+          "name": "admin without MFA -> step-up required",
+          "expected_status": 401,
+          "expected_reason": "MFA_REQUIRED",
+          "status": 401,
+          "reason": "MFA_REQUIRED",
+          "decision_id": "d-3yGlo30V7zVmKV6r",
+          "passed": true
+        },
+        {
+          "name": "admin with MFA reads policy from campus Wi-Fi -> permitted",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-2uYwWX886SL3Ktfz",
+          "passed": true
+        },
+        {
+          "name": "admin changes policy from campus Wi-Fi -> denied (network)",
+          "expected_status": 403,
+          "expected_reason": "NETWORK_NOT_PERMITTED",
+          "status": 403,
+          "reason": "NETWORK_NOT_PERMITTED",
+          "decision_id": "d-nL7C5mZuO2yldL2A",
+          "passed": true
+        },
+        {
+          "name": "admin, managed workstation, managed network, fresh MFA -> policy change applied",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-Q-OgihFxBPkfDpxW",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "title": "Device becomes non-compliant during session",
+      "expected": "Next protected request is denied or restricted",
+      "passed": true,
+      "notes": [],
+      "steps": [
+        {
+          "name": "compliant -> internal dataset permitted",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-DIy52tIvRJ2naP23",
+          "passed": true
+        },
+        {
+          "name": "device agent reports EDR stopped (signed posture report accepted)",
+          "expected_status": 0,
+          "expected_reason": null,
+          "status": 0,
+          "reason": "pip status 200",
+          "decision_id": null,
+          "passed": true
+        },
+        {
+          "name": "same session, same token -> internal dataset now denied",
+          "expected_status": 403,
+          "expected_reason": "DEVICE_NONCOMPLIANT",
+          "status": 403,
+          "reason": "DEVICE_NONCOMPLIANT",
+          "decision_id": "d-DVBbiEU-yaEmnucH",
+          "passed": true
+        },
+        {
+          "name": "access restricted, not removed: public dataset still permitted",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-A4ys7_w4uJr4UpkJ",
+          "passed": true
+        },
+        {
+          "name": "posture remediated -> internal dataset permitted again (no new login)",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-xVXtI-DQ0vETtMlg",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "title": "Risk score increases above threshold",
+      "expected": "Access changes to step-up or deny",
+      "passed": true,
+      "notes": [
+        "risk score: baseline=0 after_event1=45 after_event2=75"
+      ],
+      "steps": [
+        {
+          "name": "baseline: low risk -> internal dataset permitted",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-CkA4RdIrYsSonuz2",
+          "passed": true
+        },
+        {
+          "name": "impossible-travel signal (+45) -> step-up required",
+          "expected_status": 401,
+          "expected_reason": "RISK_REQUIRES_STEP_UP",
+          "status": 401,
+          "reason": "RISK_REQUIRES_STEP_UP",
+          "decision_id": "d-qpzDwRbfbcQYyVEs",
+          "passed": true
+        },
+        {
+          "name": "after MFA, elevated-but-below-deny risk accepted",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-6KRmlJg-oaou3SPk",
+          "passed": true
+        },
+        {
+          "name": "threat-intel signal (+30) pushes risk over deny threshold -> denied despite MFA",
+          "expected_status": 403,
+          "expected_reason": "RISK_ABOVE_DENY_THRESHOLD",
+          "status": 403,
+          "reason": "RISK_ABOVE_DENY_THRESHOLD",
+          "decision_id": "d-V2wPaGzHO8baSpT8",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "title": "Missing context input",
+      "expected": "Default deny; fail-closed behaviour recorded",
+      "passed": true,
+      "notes": [],
+      "steps": [
+        {
+          "name": "device never assessed (no posture) -> even public data denied",
+          "expected_status": 403,
+          "expected_reason": "MISSING_INPUT",
+          "status": 403,
+          "reason": "MISSING_INPUT",
+          "decision_id": "d-JzYw0yuj8Ei6nBfT",
+          "passed": true
+        },
+        {
+          "name": "decision record names the missing inputs",
+          "expected_status": 0,
+          "expected_reason": null,
+          "status": 0,
+          "reason": "missing=device.compliant,device.last_assessed",
+          "decision_id": null,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "title": "Expired or revoked token",
+      "expected": "Protected resource rejects request",
+      "passed": true,
+      "notes": [],
+      "steps": [
+        {
+          "name": "valid token -> permitted",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-axmxMO3OwPJkWw5H",
+          "passed": true
+        },
+        {
+          "name": "after logout, old access token -> rejected (server-side revocation)",
+          "expected_status": 401,
+          "expected_reason": "SESSION_REVOKED",
+          "status": 401,
+          "reason": "SESSION_REVOKED",
+          "decision_id": null,
+          "passed": true
+        },
+        {
+          "name": "correctly signed token whose exp is 10 minutes in the past -> rejected",
+          "expected_status": 401,
+          "expected_reason": "TOKEN_EXPIRED",
+          "status": 401,
+          "reason": "TOKEN_EXPIRED",
+          "decision_id": null,
+          "passed": true
+        },
+        {
+          "name": "student session active -> public dataset permitted",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-y3jgW_Do6pEktmEG",
+          "passed": true
+        },
+        {
+          "name": "admin revokes the student's session",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-y8S7sDhFvLhgDWP_",
+          "passed": true
+        },
+        {
+          "name": "revoked session -> rejected on next request",
+          "expected_status": 401,
+          "expected_reason": "SESSION_REVOKED",
+          "status": 401,
+          "reason": "SESSION_REVOKED",
+          "decision_id": null,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "title": "Policy is modified without authorization",
+      "expected": "Change rejected and event logged",
+      "passed": true,
+      "notes": [],
+      "steps": [
+        {
+          "name": "auditor (MFA) may read the policy",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-tqjEXgybpzEXL7ah",
+          "passed": true
+        },
+        {
+          "name": "auditor attempts to change the policy -> denied",
+          "expected_status": 403,
+          "expected_reason": "NO_MATCHING_RULE",
+          "status": 403,
+          "reason": "NO_MATCHING_RULE",
+          "decision_id": "d-7HPp3VLPk5LUk-Ol",
+          "passed": true
+        },
+        {
+          "name": "direct PUT to PDP admin API without PEP assertion -> 401",
+          "expected_status": 0,
+          "expected_reason": null,
+          "status": 0,
+          "reason": "status 401",
+          "decision_id": null,
+          "passed": true
+        },
+        {
+          "name": "rejected change written to policy audit trail",
+          "expected_status": 0,
+          "expected_reason": null,
+          "status": 0,
+          "reason": "audit=('rejected', 'ASSERTION_MISSING')",
+          "decision_id": null,
+          "passed": true
+        },
+        {
+          "name": "policy row edited in the database -> PDP fails closed",
+          "expected_status": 403,
+          "expected_reason": "POLICY_INTEGRITY_FAILURE",
+          "status": 403,
+          "reason": "POLICY_INTEGRITY_FAILURE",
+          "decision_id": "d-Ln31-8rnfToiQ0kh",
+          "passed": true
+        },
+        {
+          "name": "original policy restored -> service resumes",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-lQc2au6TCqo7uP8q",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "title": "Different resources requested by same user",
+      "expected": "Different decisions prove resource-sensitive policy",
+      "passed": true,
+      "notes": [],
+      "steps": [
+        {
+          "name": "VPN: public dataset -> permit",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-UXpXvJXP9qHx-plf",
+          "passed": true
+        },
+        {
+          "name": "VPN: internal dataset -> permit",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-5tWPXnztQrTwxUj-",
+          "passed": true
+        },
+        {
+          "name": "VPN: confidential dataset (climate member, MFA) -> permit",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-SrY4bic7lFOGmpCS",
+          "passed": true
+        },
+        {
+          "name": "VPN: restricted dataset -> deny (managed campus network only)",
+          "expected_status": 403,
+          "expected_reason": "NETWORK_NOT_PERMITTED",
+          "status": 403,
+          "reason": "NETWORK_NOT_PERMITTED",
+          "decision_id": "d-YzGeqOyCEIwVoomF",
+          "passed": true
+        },
+        {
+          "name": "VPN: upload to climate project folder -> permit",
+          "expected_status": 201,
+          "expected_reason": null,
+          "status": 201,
+          "reason": null,
+          "decision_id": "d-P5jND76KN_Kl32hj",
+          "passed": true
+        },
+        {
+          "name": "VPN: download from genomics (restricted) folder -> deny",
+          "expected_status": 403,
+          "expected_reason": "NETWORK_NOT_PERMITTED",
+          "status": 403,
+          "reason": "NETWORK_NOT_PERMITTED",
+          "decision_id": "d-aJ1P3ePRmCp_paON",
+          "passed": true
+        },
+        {
+          "name": "contrast - student requesting the confidential dataset: deny (no rule for role)",
+          "expected_status": 403,
+          "expected_reason": "NO_MATCHING_RULE",
+          "status": 403,
+          "reason": "NO_MATCHING_RULE",
+          "decision_id": "d-DbUvbZYSmXjxUllx",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "title": "Attempted direct access bypassing enforcement point",
+      "expected": "Resource rejects or cannot service the request",
+      "passed": true,
+      "notes": [],
+      "steps": [
+        {
+          "name": "direct call to Research API with no assertion -> 401",
+          "expected_status": 0,
+          "expected_reason": null,
+          "status": 0,
+          "reason": "status 401",
+          "decision_id": null,
+          "passed": true
+        },
+        {
+          "name": "direct call to File Service with no assertion -> 401",
+          "expected_status": 0,
+          "expected_reason": null,
+          "status": 0,
+          "reason": "status 401",
+          "decision_id": null,
+          "passed": true
+        },
+        {
+          "name": "forged assertion (attacker key) -> 401",
+          "expected_status": 0,
+          "expected_reason": null,
+          "status": 0,
+          "reason": "status 401",
+          "decision_id": null,
+          "passed": true
+        },
+        {
+          "name": "genuine assertion accepted once, replay rejected",
+          "expected_status": 0,
+          "expected_reason": null,
+          "status": 0,
+          "reason": "first 200, replay 401",
+          "decision_id": null,
+          "passed": true
+        },
+        {
+          "name": "assertion for public dataset reused for confidential path -> 401",
+          "expected_status": 0,
+          "expected_reason": null,
+          "status": 0,
+          "reason": "status 401",
+          "decision_id": null,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "S11",
+      "title": "Stolen token and replayed request (threat model)",
+      "expected": "Token alone is useless; replayed proofs rejected",
+      "passed": true,
+      "notes": [],
+      "steps": [
+        {
+          "name": "stolen token, no device proof -> 401",
+          "expected_status": 401,
+          "expected_reason": "PROOF_MISSING",
+          "status": 401,
+          "reason": "PROOF_MISSING",
+          "decision_id": null,
+          "passed": true
+        },
+        {
+          "name": "stolen token + proof signed by attacker's own device key -> 401",
+          "expected_status": 401,
+          "expected_reason": "PROOF_BAD_SIGNATURE",
+          "status": 401,
+          "reason": "PROOF_BAD_SIGNATURE",
+          "decision_id": null,
+          "passed": true
+        },
+        {
+          "name": "captured request (token + proof) first use -> permitted",
+          "expected_status": 200,
+          "expected_reason": null,
+          "status": 200,
+          "reason": null,
+          "decision_id": "d-ctMLD-TV7Txjz23J",
+          "passed": true
+        },
+        {
+          "name": "identical request replayed -> 401",
+          "expected_status": 401,
+          "expected_reason": "PROOF_REPLAYED",
+          "status": 401,
+          "reason": "PROOF_REPLAYED",
+          "decision_id": null,
+          "passed": true
+        },
+        {
+          "name": "proof for one path reused on another -> 401",
+          "expected_status": 401,
+          "expected_reason": "PROOF_REQUEST_MISMATCH",
+          "status": 401,
+          "reason": "PROOF_REQUEST_MISMATCH",
+          "decision_id": null,
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

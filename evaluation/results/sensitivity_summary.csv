@@ -1,0 +1,19 @@
+parameter,change,changed,changed_pct,transitions
+weight.network,x0.5,83,3.84,deny->permit:33; deny->step_up:33; step_up->permit:17
+weight.network,x1.5,67,3.1,permit->deny:28; step_up->deny:28; permit->step_up:11
+weight.device_unmanaged,x0.5,35,1.62,deny->permit:16; deny->step_up:16; step_up->permit:3
+weight.device_unmanaged,x1.5,19,0.88,permit->deny:7; step_up->deny:7; permit->step_up:5
+weight.device_noncompliant,x0.5,44,2.04,deny->permit:17; deny->step_up:17; step_up->permit:10
+weight.device_noncompliant,x1.5,30,1.39,permit->deny:14; step_up->deny:14; permit->step_up:2
+weight.posture_age_max,x0.5,0,0.0,
+weight.posture_age_max,x1.5,0,0.0,
+weight.off_hours,x0.5,35,1.62,deny->permit:14; deny->step_up:14; step_up->permit:7
+weight.off_hours,x1.5,32,1.48,permit->deny:13; step_up->deny:13; permit->step_up:6
+weight.failed_login_each,x0.5,71,3.29,deny->permit:29; deny->step_up:29; step_up->permit:13
+weight.failed_login_each,x1.5,20,0.93,permit->deny:8; step_up->deny:8; permit->step_up:4
+weight.session_age_max,x0.5,0,0.0,
+weight.session_age_max,x1.5,0,0.0,
+weight.network_changed,x0.5,0,0.0,
+weight.network_changed,x1.5,0,0.0,
+weight.risk_event_cap,x0.5,22,1.02,deny->permit:11; deny->step_up:11
+weight.risk_event_cap,x1.5,0,0.0,
